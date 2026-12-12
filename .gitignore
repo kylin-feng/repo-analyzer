@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*.bak
+*_analysis.html
+!examples/*.html
+.DS_Store
+.venv/
+venv/

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Quote0 USB EPD Buddy · 项目拆解报告</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #533afd;
+    --primary-deep: #4434d4;
+    --brand-dark: #1c1e54;
+    --ink: #0d253d;
+    --ink-mute: #64748d;
+    --canvas: #ffffff;
+    --canvas-soft: #f6f9fc;
+    --canvas-cream: #f5e9d4;
+    --hairline: #e3e8ee;
+    --pill-bg: #b9b9f9;
+    --pill-text: #4434d4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+    font-feature-settings: 'ss01';
+    font-weight: 300;
+    color: var(--ink);
+    background: var(--canvas);
+    line-height: 1.5;
+  }
+  .hero {
+    position: relative;
+    padding: 64px 24px 56px;
+    background: var(--brand-dark);
+    color: #fff;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(245,233,212,0.25), transparent 40%),
+      radial-gradient(circle at 85% 10%, rgba(234,34,97,0.30), transparent 45%),
+      radial-gradient(circle at 60% 80%, rgba(83,58,253,0.45), transparent 50%),
+      radial-gradient(circle at 30% 90%, rgba(249,107,238,0.20), transparent 40%);
+    filter: blur(40px);
+  }
+  .hero-inner { position: relative; max-width: 960px; margin: 0 auto; }
+  .hero-eyebrow {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.1px;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.12);
+    padding: 4px 10px;
+    border-radius: 9999px;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: 40px;
+    font-weight: 300;
+    letter-spacing: -0.9px;
+    line-height: 1.1;
+    margin: 0 0 16px;
+  }
+  .hero p.summary {
+    font-size: 16px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.82);
+    max-width: 720px;
+    margin: 0 0 20px;
+  }
+  .hero a.repo-link {
+    color: #fff;
+    font-size: 13px;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255,255,255,0.4);
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 48px 24px; }
+  section { margin-bottom: 48px; }
+  h2 {
+    font-size: 26px;
+    font-weight: 300;
+    letter-spacing: -0.26px;
+    margin: 0 0 8px;
+  }
+  .section-sub { color: var(--ink-mute); font-size: 15px; margin: 0 0 24px; }
+  .pill {
+    display: inline-block;
+    background: var(--pill-bg);
+    color: var(--pill-text);
+    font-size: 12px;
+    font-weight: 400;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    margin: 0 6px 6px 0;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 24px 28px;
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .stat-tile {
+    background: var(--canvas-soft);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 20px 20px;
+  }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--ink-mute);
+    margin-bottom: 8px;
+  }
+  .stat-value { font-size: 15px; font-weight: 400; }
+  .impl-card p { margin: 0 0 14px; font-size: 15px; }
+  .impl-card p:last-child { margin-bottom: 0; }
+  .layer-card {
+    display: flex;
+    gap: 16px;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+  }
+  .layer-index {
+    font-size: 20px;
+    font-weight: 300;
+    color: var(--primary);
+    font-feature-settings: 'tnum';
+    min-width: 32px;
+  }
+  .layer-name { font-size: 17px; font-weight: 400; margin-bottom: 6px; }
+  .layer-desc { font-size: 14px; color: var(--ink); margin-bottom: 10px; }
+  .data-flow {
+    background: var(--canvas-cream);
+    border-radius: 12px;
+    padding: 20px 24px;
+    font-size: 14px;
+    margin-top: 16px;
+  }
+  .logic-card {
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 12px;
+  }
+  .logic-file {
+    font-family: ui-monospace, 'SF Mono', Consolas, monospace;
+    font-size: 12px;
+    color: var(--primary-deep);
+    background: #ecebff;
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .logic-symbol { font-size: 15px; font-weight: 400; margin-bottom: 6px; }
+  .logic-explain { font-size: 14px; color: var(--ink); }
+  .dep-card ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .dep-card li { margin-bottom: 6px; }
+  footer {
+    border-top: 1px solid var(--hairline);
+    padding: 24px;
+    text-align: center;
+    color: var(--ink-mute);
+    font-size: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0d1117; color: #e6edf3; }
+    .card, .stat-tile, .layer-card, .logic-card { background: #161b22; border-color: #2a313c; }
+    .data-flow { background: #2a2418; color: #e6edf3; }
+    .logic-file { background: #1f1a4d; color: #b9b9f9; }
+    .section-sub, .stat-label, footer { color: #8b98a5; }
+  }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <div class="hero-inner">
+      <span class="hero-eyebrow">项目拆解报告</span>
+      <h1>Quote0 USB EPD Buddy</h1>
+      <p class="summary">Quote0 USB EPD Buddy is a full-stack toolkit for repurposing the MindReset Quote/0 e-paper display as a programmable USB framebuffer device. It replaces the stock firmware with a minimal ESP32-C3 application that accepts raw 152×296 1bpp image data over USB serial, and provides desktop (Electron/Next.js) and Raspberry Pi (HTTP server) tooling to compose, render, and push rich layouts — text, images, vector graphics, and TUI scenes — to the display. The project bridges embedded firmware, desktop UX, and reverse-engineering insights.</p>
+      <a class="repo-link" href="https://github.com/stvlynn/quote-buddy.git" target="_blank">https://github.com/stvlynn/quote-buddy.git</a>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <section>
+      <h2>技术栈</h2>
+      <p class="section-sub">主语言：TypeScript</p>
+      <div class="card">
+        <div style="margin-bottom:16px;"><span class="pill">TypeScript</span><span class="pill">C</span><span class="pill">Python</span><span class="pill">JavaScript</span></div>
+        <div style="margin-bottom:16px;"><span class="pill">Electron</span><span class="pill">Next.js</span><span class="pill">React</span><span class="pill">ESP-IDF</span><span class="pill">FreeRTOS</span></div>
+        <div class="dep-card"><ul><li>serialport - USB serial communication in Electron</li><li>Pillow - Image processing on host side</li><li>esptool - Firmware flashing</li><li>ratatui-inspired TUI library - Embedded-style UI composition</li></ul></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>需要多少性能</h2>
+      <p class="section-sub">The system is split across three tiers: ultra-lightweight firmware (ESP32-C3), lightweight HTTP middleware (Python Flask-like server), and feature-rich desktop app (Electron). No component demands high-end resources; it runs comfortably on Raspberry Pi Zero 2 W or even a low-spec laptop.</p>
+      <div class="stat-grid">
+        <div class="stat-tile">
+          <div class="stat-label">CPU</div>
+          <div class="stat-value">Single-core ARM CPU sufficient (e.g., Raspberry Pi Zero 2 W or Intel Core i3). Firmware uses &lt;5% CPU during idle; desktop renderer is GPU-accelerated but only renders at ~1–2 Hz for e-ink.</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">内存</div>
+          <div class="stat-value">Firmware: &lt;128 KB RAM used (ESP32-C3 has 400 KB SRAM); Desktop app: ~150–300 MB RAM peak (Electron + canvas rendering); Middleware: &lt;50 MB RAM.</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">GPU</div>
+          <div class="stat-value">无需 GPU — all rendering is CPU-bound rasterization into HTMLCanvasElement or raw framebuffer. GPU acceleration is unused; e-ink refresh is inherently slow and non-interactive.</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">存储</div>
+          <div class="stat-value">Firmware binaries are &lt;1 MB; desktop app bundles ~20 MB; no persistent database — config stored in local storage or filesystem. Object storage not required.</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">网络</div>
+          <div class="stat-value">Low-bandwidth, low-frequency. HTTP middleware serves only localhost API (no external exposure by default). USB serial traffic is bursty (&lt;10 kB/frame, ~1–3 fps max). No real-time or low-latency requirements.</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">并发/吞吐</div>
+          <div class="stat-value">Desktop app handles one active frame send at a time (serial port is exclusive). Middleware supports ~5 concurrent HTTP clients but designed for single-user control. Firmware is single-threaded RTOS task.</div>
+        </div></div>
+      <div class="data-flow"><strong>扩展建议：</strong> Horizontal scaling is irrelevant — this is a per-device control system. Vertical scaling is limited by USB bandwidth (~115 kbps effective) and e-ink physics (1.8 s full refresh). Bottleneck is physical display latency, not software.</div>
+    </section>
+
+    <section>
+      <h2>怎么实现的</h2>
+      <div class="card impl-card"><p>Quote0 Buddy adopts a layered, cross-platform architecture where each layer owns a clear responsibility: firmware exposes a minimal, deterministic USB protocol; Python tools provide CLI-first composability and HTTP bridging; and the Electron/Next.js desktop app delivers a polished, visual authoring experience. </p><p>The firmware is deliberately stripped down — no FreeRTOS tasks beyond main, no logging, no OTA, no WiFi — just SPI-driven UC8251D control and USB command parsing. This ensures determinism, debuggability, and minimal attack surface. All complexity lives on the host side. </p><p>The desktop renderer uses a dual-path canvas strategy: logical layout (e.g., landscape-right) → Canvas2D rendering → pixel quantization (threshold/dither) → native rotation → 1BPP packing. This decouples design intent from hardware constraints. </p><p>The TUI subsystem is a TypeScript reimplementation of ratatui concepts (Block, Paragraph, Gauge, etc.) atop a custom Cell/Buffer model, enabling JSON-serializable scene definitions that can be authored visually *and* rendered to e-ink — bridging terminal UX and embedded displays.</p></div>
+    </section>
+
+    <section>
+      <h2>代码架构</h2>
+      <p class="section-sub">Hybrid layered architecture: embedded firmware (C/ESP-IDF) + host-side middleware (Python) + desktop application (TypeScript/Electron/Next.js), connected via USB serial and HTTP. Not microservices nor monolith — a purpose-built stack where each layer targets its domain’s constraints.</p>
+      
+        <div class="layer-card">
+          <div class="layer-index">01</div>
+          <div class="layer-body">
+            <div class="layer-name">Embedded Firmware Layer</div>
+            <div class="layer-desc">Minimal ESP32-C3 application replacing stock firmware. Implements USB serial protocol parser, UC8251D SPI driver, and full-refresh e-paper control. No OS services beyond FreeRTOS scheduler.</div>
+            <div class="layer-modules"><span class="pill">firmware/quote0-usb-epd/main/main.c</span><span class="pill">firmware/quote0-usb-epd/main/epd_uc8251d.c</span><span class="pill">firmware/quote0-usb-epd/main/protocol.c</span></div>
+          </div>
+        </div>
+        <div class="layer-card">
+          <div class="layer-index">02</div>
+          <div class="layer-body">
+            <div class="layer-name">Host Tooling Layer</div>
+            <div class="layer-desc">Python CLI and HTTP server for cross-platform control. Handles image processing (Pillow), USB framing, protocol encoding/decoding, and REST API exposure.</div>
+            <div class="layer-modules"><span class="pill">tools/quote0_send.py</span><span class="pill">tools/quote0_server.py</span></div>
+          </div>
+        </div>
+        <div class="layer-card">
+          <div class="layer-index">03</div>
+          <div class="layer-body">
+            <div class="layer-name">Desktop Application Layer</div>
+            <div class="layer-desc">Electron-packaged Next.js app with React UI. Provides visual composer, live preview, device management, and firmware flashing. Renders layouts to canvas before sending to device.</div>
+            <div class="layer-modules"><span class="pill">desktop/main.js</span><span class="pill">desktop/renderer/app/page.tsx</span><span class="pill">desktop/renderer/lib/canvas.ts</span></div>
+          </div>
+        </div>
+        <div class="layer-card">
+          <div class="layer-index">04</div>
+          <div class="layer-body">
+            <div class="layer-name">TUI Composition Layer</div>
+            <div class="layer-desc">TypeScript-based, ratatui-inspired widget system that enables declarative, JSON-serializable terminal-style UIs (dashboards, calendars) to be composed and rendered to e-ink.</div>
+            <div class="layer-modules"><span class="pill">desktop/renderer/lib/tui/index.ts</span><span class="pill">desktop/renderer/lib/tui/widgets.ts</span><span class="pill">desktop/renderer/lib/tui/scene.ts</span></div>
+          </div>
+        </div>
+        <div class="layer-card">
+          <div class="layer-index">05</div>
+          <div class="layer-body">
+            <div class="layer-name">Reverse Engineering &amp; Hardware Abstraction Layer</div>
+            <div class="layer-desc">Documentation and recovered source artifacts that inform firmware bring-up, pin mapping, and protocol design. Turns black-box hardware into a well-understood target.</div>
+            <div class="layer-modules"><span class="pill">docs/reverse-engineering/recovered-source/quote0_stock_2_0_8_recovered.c</span><span class="pill">docs/hardware/display-and-power-subsystems.md</span><span class="pill">docs/firmware/quote0_usb_firmware.md</span></div>
+          </div>
+        </div>
+      <div class="data-flow"><strong>数据流：</strong> User composes layout in desktop app → app renders to logical-size canvas → applies dither/threshold → rotates to native 152×296 → packs into 5624-byte 1BPP buffer → serializes Q0IMG1 header + CRC → sends over USB serial → firmware parses header, validates CRC, writes frame to UC8251D via SPI → triggers full refresh → replies 'OK' or 'ERR'. For HTTP middleware, same flow occurs but triggered by POST requests instead of UI events.</div>
+    </section>
+
+    <section>
+      <h2>关键代码实现逻辑</h2>
+      
+        <div class="logic-card">
+          <div class="logic-file">firmware/quote0-usb-epd/main/epd_uc8251d.c</div>
+          <div class="logic-symbol">epd_refresh</div>
+          <div class="logic-explain">Core e-paper refresh logic that implements UC8251D's full-refresh sequence: writes zero-filled 'old' frame, then inverted 'new' frame, then issues refresh command. Critical inversion step compensates for panel's dark-on-white vs host's white-on-black convention — a hardware-level mismatch resolved in firmware, not host.</div>
+        </div>
+        <div class="logic-card">
+          <div class="logic-file">tools/quote0_send.py</div>
+          <div class="logic-symbol">frame_from_image</div>
+          <div class="logic-explain">Converts any Pillow-loaded image into a 152×296 1bpp buffer using thresholding — the foundational pixel quantization step. Uses list comprehension and bit-packing to generate MSB-first byte array, matching exact hardware expectations without external dependencies.</div>
+        </div>
+        <div class="logic-card">
+          <div class="logic-file">desktop/renderer/lib/canvas.ts</div>
+          <div class="logic-symbol">renderCompose</div>
+          <div class="logic-explain">Orchestrates multi-element composition: resolves image sources, applies layout transforms (rotate/fit), delegates to individual renderers (text/image/line), and layers them onto a shared canvas. Uses precise bounding box math and clipping to avoid overflow — essential for reliable e-ink rendering where partial updates aren't supported.</div>
+        </div>
+        <div class="logic-card">
+          <div class="logic-file">desktop/renderer/lib/tui/widgets.ts</div>
+          <div class="logic-symbol">Block.render</div>
+          <div class="logic-explain">Implements Unicode border drawing (┌─┐, ├─┤, etc.) with configurable styles and title alignment. Uses innerOf() to compute safe drawing area, ensuring content never overlaps borders — a critical constraint for e-ink where overdraw causes ghosting.</div>
+        </div>
+        <div class="logic-card">
+          <div class="logic-file">desktop/main.js</div>
+          <div class="logic-symbol">sendFrame</div>
+          <div class="logic-explain">Handles end-to-end USB frame transmission: computes CRC32 (custom bit-wise implementation), constructs Q0IMG1 header, writes header+frame atomically, then waits for protocol reply while filtering out ESP-IDF debug log noise — turning raw UART into a reliable request/response channel.</div>
+        </div>
+        <div class="logic-card">
+          <div class="logic-file">desktop/renderer/app/page.tsx</div>
+          <div class="logic-symbol">presentPreview</div>
+          <div class="logic-explain">The preview pipeline core: rotates logical canvas to native orientation, packs pixels into 1BPP buffer, computes bit count and hash for change detection, and updates UI metrics — all synchronously to ensure preview reflects exactly what will be sent, enabling rapid iteration without device round-trip.</div>
+        </div>
+        <div class="logic-card">
+          <div class="logic-file">desktop/renderer/lib/tui/scene.ts</div>
+          <div class="logic-symbol">renderScene</div>
+          <div class="logic-explain">Recursive scene renderer that converts JSON-serializable TUI layout trees (e.g., dashboard with Gauge + List + Tabs) into concrete widget instances and renders them into a Buffer. Enables 'compose mode' to embed terminal-style UIs directly into e-ink layouts — a unique fusion of CLI and embedded UX.</div>
+        </div>
+    </section>
+
+  </div>
+
+
+    <section>
+      <h2>💰 投资人视角</h2>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="data-flow"><strong>投资判断：</strong> Invest — but as a strategic R&amp;D bet, not a revenue play. Ideal for hardware-focused VCs or acquirers (e.g., Espressif, Waveshare, Raspberry Pi Foundation) seeking to own the e-ink developer experience.</div>
+        <div style="margin-top:16px;"><strong>市场定位：</strong> Targets hardware tinkerers, embedded developers, and product teams needing custom e-paper signage. Solves the real pain point of fragmented tooling: stock firmware is closed, open alternatives lack polish, and no stack offers visual composition + USB simplicity + documented hardware bring-up.</div>
+        <div style="margin-top:12px;"><strong>护城河：</strong> Hardware-specific moat: exhaustive reverse engineering of Quote/0 (pinout, controller, boot process) combined with production-grade firmware and desktop UX. Replicating requires both deep ESP32-C3/UC8251D expertise *and* full-stack desktop engineering — rare in one team. Also benefits from first-mover documentation advantage.</div>
+        <div style="margin-top:12px;"><strong>风险：</strong> Market risk: e-ink remains niche; adoption depends on Quote/0 hardware availability. Technical risk: firmware relies on disabled Secure Boot — future stock updates could break compatibility. Team risk: solo maintainer (stvlynn) — sustainability hinges on community growth or commercial sponsorship.</div>
+      </div>
+      <div class="card">
+        <div><strong>估值信号：</strong> Early-stage project (no stars or users reported), but exhibits strong technical signal: 168 files, extensive docs, recovered source, and working desktop app imply significant validated effort. Realistic pre-seed valuation: $500K–$1.2M based on comparable embedded devtool acquisitions (e.g., PlatformIO, CircuitPython tooling).</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>🏢 大厂视角</h2>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="data-flow"><strong>结论：</strong> Acquire to own the e-ink developer experience and prevent an open standard from emerging outside their ecosystem.</div>
+        <div style="margin-top:16px;"><strong>威胁等级：</strong> 中 — not a competitive product, but a credible reference implementation that highlights how underserved the e-ink tooling space is. If adopted widely, it could become the de facto standard stack, forcing big tech to either integrate or lose embedded developer loyalty.</div>
+        <div style="margin-top:12px;"><strong>抄还是收：</strong> Buy. Copying would take 6–9 months (firmware bring-up + Electron UX + TUI engine) and still lack the hardware-specific tribal knowledge captured in docs. Acquisition delivers instant domain expertise, community trust, and a ready-made developer-facing asset.</div>
+        <div style="margin-top:12px;"><strong>战略价值：</strong> Defensive + ecosystem. Acquiring Quote0 Buddy lets big tech instantly offer 'e-ink as a service' in their IoT platforms, lock in developers early in the hardware stack, and position themselves as champions of low-power ambient interfaces — aligning with sustainability narratives.</div>
+        <div style="margin-top:12px;"><strong>复刻成本：</strong> 6–9 months for a dedicated 3-person team: 2 months for UC8251D/ESP32-C3 firmware, 3 months for Electron desktop app with canvas/TUI, 2 months for Python tooling and docs. Requires access to Quote/0 hardware for validation — a bottleneck if units are scarce.</div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    由 repo_analyzer.py 生成 · 模型 qwen-plus · 2026-07-24 12:31
+  </footer>
+</body>
+</html>

@@ -5,7 +5,15 @@ __pycache__/
 *.py[cod]
 *.bak
 *_analysis.html
+*_analysis.html.json
+*.html.json
 !examples/*.html
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+coverage.xml
+.coverage
 .DS_Store
 .venv/
 venv/

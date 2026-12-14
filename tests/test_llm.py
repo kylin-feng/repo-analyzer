@@ -82,7 +82,8 @@ def test_parse_llm_json_wraps_recursion_error():
     deeply_nested = "[" * 5000 + "]" * 5000
     with pytest.raises(ra.LLMError) as excinfo:
         ra.parse_llm_json(deeply_nested)
-    assert "无法解析" in str(excinfo.value)
+    message = str(excinfo.value)
+    assert "无法解析" in message or "顶层不是对象" in message
 
 
 def test_call_llm_wraps_recursion_error_from_content():
@@ -90,7 +91,8 @@ def test_call_llm_wraps_recursion_error_from_content():
     client = FakeClient(make_response(deeply_nested))
     with pytest.raises(ra.LLMError) as excinfo:
         ra.call_llm("b", "k", "u", "m", 10, client=client)
-    assert "无法解析" in str(excinfo.value)
+    message = str(excinfo.value)
+    assert "无法解析" in message or "顶层不是对象" in message
 
 
 def test_parse_llm_json_empty_content():

@@ -5,6 +5,7 @@
 > 给它一个 GitHub 链接，几分钟后拿到一份能直接读的架构拆解报告：性能需求、技术路线、分层架构、数据流、关键代码逻辑，以及投资人与大厂视角。
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![CI](https://github.com/kylin-feng/repo-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/kylin-feng/repo-analyzer/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-7C3AED.svg)](LICENSE)
 [![LLM](https://img.shields.io/badge/LLM-DeepSeek%20%7C%20Qwen-16A34A)](https://api-docs.deepseek.com/)
 [![PRs](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
